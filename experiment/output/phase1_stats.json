@@ -1,0 +1,27 @@
+{
+  "total_csv_rows": 2706,
+  "loaded_articles": 2649,
+  "anchor_detected": 2654,
+  "anchor_detection_rate": 0.9808,
+  "body_empty_rows": 1,
+  "article_label_distribution": {
+    "False": 194,
+    "True": 2455
+  },
+  "total_sentences": 48718,
+  "predicted_label_distribution": {
+    "검증가능": 15144,
+    "검증불가": 33396,
+    "보류": 178
+  },
+  "detect_reason_distribution": {
+    "unit_quantity": 14323,
+    "numeric_plus_trend": 886,
+    "superlative_no_number": 113
+  },
+  "exclusion_reason_distribution": {
+    "실시간 뉴스·사이트 크롬": 866
+  },
+  "rule_cards_loaded": 0,
+  "pilot_sample_size": 100
+}

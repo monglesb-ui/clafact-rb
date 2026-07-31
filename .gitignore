@@ -1,0 +1,9 @@
+# 저작권 있는 원본 뉴스 기사 전문 데이터 — 퍼블릭 저장소에는 올리지 않음
+news_data/
+
+# 위 원본에서 추출된 대용량/전문 텍스트 파생 CSV (분석 리포트 .md/.json/.html은 포함)
+experiment/output/*.csv
+
+# Python
+__pycache__/
+*.pyc

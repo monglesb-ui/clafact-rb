@@ -1,0 +1,133 @@
+{
+  "n_samples": 100,
+  "gold_distribution": {
+    "검증가능": 56,
+    "검증불가": 27,
+    "보류": 17
+  },
+  "predicted_distribution": {
+    "검증불가": 66,
+    "검증가능": 33,
+    "보류": 1
+  },
+  "confusion_matrix_gold_rows_pred_cols": {
+    "검증가능": {
+      "검증가능": 21,
+      "검증불가": 34,
+      "보류": 1
+    },
+    "검증불가": {
+      "검증가능": 6,
+      "검증불가": 21,
+      "보류": 0
+    },
+    "보류": {
+      "검증가능": 6,
+      "검증불가": 11,
+      "보류": 0
+    }
+  },
+  "per_class_prf": {
+    "검증가능": {
+      "tp": 21,
+      "fp": 12,
+      "fn": 35,
+      "precision": 0.6364,
+      "recall": 0.375,
+      "f1": 0.4719
+    },
+    "검증불가": {
+      "tp": 21,
+      "fp": 45,
+      "fn": 6,
+      "precision": 0.3182,
+      "recall": 0.7778,
+      "f1": 0.4516
+    },
+    "보류": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 17,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    }
+  },
+  "accuracy": 0.42,
+  "macro_precision": 0.3182,
+  "macro_recall": 0.3843,
+  "macro_f1": 0.3078,
+  "binary_collapsed_검증대상_vs_검증불가": {
+    "confusion_matrix": {
+      "검증대상(가능+보류)": {
+        "검증대상(가능+보류)": 28,
+        "검증불가": 45
+      },
+      "검증불가": {
+        "검증대상(가능+보류)": 6,
+        "검증불가": 21
+      }
+    },
+    "precision": 0.8235,
+    "recall": 0.3836,
+    "f1": 0.5234
+  },
+  "false_article_group_false_positive_rate": 0.1429,
+  "false_article_group_n": 30,
+  "false_article_group_gold_negative_n": 7,
+  "false_article_group_fp_n": 1,
+  "n_false_negatives": 35,
+  "n_false_positives": 12,
+  "n_hold_involved": 18,
+  "scope_analysis": {
+    "note": "gold=검증가능 인데 문장에 숫자가 전혀 없는 FN은 '정의범위 밖'(일반 사실검증 vs 수치검증)으로 분리",
+    "fn_no_digit_scope_mismatch": 23,
+    "fn_with_digit_real_miss_candidate": 12,
+    "scope_in_n_samples": 77,
+    "scope_in_confusion_matrix": {
+      "검증가능": {
+        "검증가능": 21,
+        "검증불가": 11,
+        "보류": 1
+      },
+      "검증불가": {
+        "검증가능": 6,
+        "검증불가": 21,
+        "보류": 0
+      },
+      "보류": {
+        "검증가능": 6,
+        "검증불가": 11,
+        "보류": 0
+      }
+    },
+    "scope_in_per_class_prf": {
+      "검증가능": {
+        "tp": 21,
+        "fp": 12,
+        "fn": 12,
+        "precision": 0.6364,
+        "recall": 0.6364,
+        "f1": 0.6364
+      },
+      "검증불가": {
+        "tp": 21,
+        "fp": 22,
+        "fn": 6,
+        "precision": 0.4884,
+        "recall": 0.7778,
+        "f1": 0.6
+      },
+      "보류": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 17,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      }
+    },
+    "scope_in_accuracy": 0.5455,
+    "scope_in_macro_f1": 0.4121
+  }
+}

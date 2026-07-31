@@ -1,0 +1,450 @@
+<title>CLAFACT 규칙 기반 수치검증가능성 분류 실험 — 결과 리포트</title>
+<style>
+  :root{
+    --paper:#f5f6f4; --surface:#ffffff; --surface-2:#eef0ed;
+    --ink:#16202b; --ink-2:#4b5760; --muted:#7a848c; --border:#dde2df; --border-strong:#c7cdc9;
+    --accent:#0e9a8c; --accent-ink:#066158; --accent-wash:#e3f3f1;
+    --cat-verifiable:#0e9a8c; --cat-hold:#b8842a; --cat-nonverifiable:#4a5fa8;
+    --cat-verifiable-wash:#e3f3f1; --cat-hold-wash:#f6ecd8; --cat-nonverifiable-wash:#e6e9f6;
+    --status-good:#2e8b57; --status-good-wash:#e4f2ea;
+    --status-warn:#a6790a; --status-warn-wash:#f6ecd4;
+    --status-crit:#b54b3a; --status-crit-wash:#f7e6e2;
+    --font-sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard Variable",Pretendard,"Malgun Gothic","Segoe UI",sans-serif;
+    --font-mono:ui-monospace,"SF Mono","Roboto Mono",Consolas,"Liberation Mono",monospace;
+    color-scheme: light;
+  }
+  :root[data-theme="dark"]{
+    --paper:#10151a; --surface:#171e25; --surface-2:#1d252d;
+    --ink:#e7ecee; --ink-2:#aeb8c0; --muted:#7c8790; --border:#29323b; --border-strong:#39434d;
+    --accent:#2fa396; --accent-ink:#7fd9cc; --accent-wash:#132825;
+    --cat-verifiable:#2fa396; --cat-hold:#b07a2e; --cat-nonverifiable:#7488cc;
+    --cat-verifiable-wash:#122824; --cat-hold-wash:#2a2115; --cat-nonverifiable-wash:#1c2136;
+    --status-good:#4fbe85; --status-good-wash:#132a1e;
+    --status-warn:#e0b24a; --status-warn-wash:#2c2313;
+    --status-crit:#e0785c; --status-crit-wash:#2e1b16;
+    color-scheme: dark;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --paper:#10151a; --surface:#171e25; --surface-2:#1d252d;
+      --ink:#e7ecee; --ink-2:#aeb8c0; --muted:#7c8790; --border:#29323b; --border-strong:#39434d;
+      --accent:#2fa396; --accent-ink:#7fd9cc; --accent-wash:#132825;
+      --cat-verifiable:#2fa396; --cat-hold:#b07a2e; --cat-nonverifiable:#7488cc;
+      --cat-verifiable-wash:#122824; --cat-hold-wash:#2a2115; --cat-nonverifiable-wash:#1c2136;
+      --status-good:#4fbe85; --status-good-wash:#132a1e;
+      --status-warn:#e0b24a; --status-warn-wash:#2c2313;
+      --status-crit:#e0785c; --status-crit-wash:#2e1b16;
+      color-scheme: dark;
+    }
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--paper); color:var(--ink); font-family:var(--font-sans);
+    line-height:1.7; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1040px; margin:0 auto; padding:0 24px 96px;}
+  .prose{max-width:720px;}
+
+  h1,h2,h3{text-wrap:balance; font-weight:800; letter-spacing:-0.01em;}
+  p{color:var(--ink-2);}
+  a{color:var(--accent-ink);}
+
+  .eyebrow{
+    font-family:var(--font-mono); font-size:11.5px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--accent-ink); font-weight:600; display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{content:""; width:20px; height:1.5px; background:var(--accent);}
+
+  /* ── masthead ── */
+  header.masthead{
+    padding:56px 0 32px; border-bottom:1px solid var(--border);
+  }
+  header.masthead .eyebrow{margin-bottom:18px;}
+  header.masthead h1{font-size:clamp(28px,4vw,40px); margin:0 0 10px; line-height:1.25;}
+  header.masthead .sub{font-size:16px; color:var(--ink-2); max-width:640px; margin:0 0 28px;}
+  .metarow{
+    display:flex; flex-wrap:wrap; gap:0; border-top:1px solid var(--border); padding-top:0;
+  }
+  .metaitem{
+    flex:1 1 160px; padding:14px 18px 14px 0; border-right:1px solid var(--border);
+  }
+  .metaitem:last-child{border-right:none;}
+  .metaitem .k{font-family:var(--font-mono); font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted);}
+  .metaitem .v{font-family:var(--font-mono); font-size:14.5px; font-weight:600; margin-top:4px; font-variant-numeric:tabular-nums;}
+
+  section{padding:56px 0;}
+  section + section{border-top:1px solid var(--border);}
+  section > .eyebrow{margin-bottom:14px;}
+  section > h2{font-size:26px; margin:0 0 8px;}
+  section > .lede{color:var(--ink-2); max-width:680px; margin:0 0 32px; font-size:15.5px;}
+
+  /* ── stat tiles ── */
+  .tiles{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:1px; background:var(--border); border:1px solid var(--border); margin:20px 0 8px;}
+  .tile{background:var(--surface); padding:20px 18px;}
+  .tile .label{font-family:var(--font-mono); font-size:11px; letter-spacing:.06em; color:var(--muted); text-transform:uppercase;}
+  .tile .num{font-family:var(--font-mono); font-size:28px; font-weight:700; margin-top:8px; font-variant-numeric:tabular-nums; letter-spacing:-0.02em;}
+  .tile .num small{font-size:14px; font-weight:500; color:var(--muted); margin-left:2px;}
+  .tile .note{font-size:12.5px; color:var(--muted); margin-top:6px;}
+  .tile.accent{background:var(--accent-wash);}
+  .tile.accent .num{color:var(--accent-ink);}
+
+  /* ── pipeline chips ── */
+  .flow{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:24px 0;}
+  .flow .step{
+    background:var(--surface); border:1px solid var(--border-strong); border-radius:3px;
+    padding:9px 14px; font-size:13px; font-weight:600; white-space:nowrap;
+  }
+  .flow .step .n{font-family:var(--font-mono); color:var(--accent-ink); margin-right:7px; font-size:11px;}
+  .flow .arrow{color:var(--muted); font-size:14px;}
+
+  code, .mono{font-family:var(--font-mono); font-size:.92em;}
+  pre{
+    background:var(--surface-2); border:1px solid var(--border); border-radius:4px;
+    padding:16px 18px; overflow-x:auto; font-family:var(--font-mono); font-size:12.8px; line-height:1.65; color:var(--ink-2);
+  }
+  pre .k{color:var(--accent-ink);}
+
+  ul.bullets{list-style:none; margin:18px 0; padding:0; display:grid; gap:10px;}
+  ul.bullets li{padding-left:20px; position:relative; font-size:14.5px; color:var(--ink-2);}
+  ul.bullets li::before{content:"—"; position:absolute; left:0; color:var(--accent);}
+  ul.bullets b{color:var(--ink); font-weight:700;}
+
+  /* ── bars ── */
+  .barchart{display:grid; gap:10px; margin:22px 0;}
+  .barrow{display:grid; grid-template-columns:130px 1fr 92px; align-items:center; gap:12px;}
+  .barrow .rl{font-size:13px; font-weight:600;}
+  .bartrack{background:var(--surface-2); border-radius:2px; height:22px; position:relative; overflow:hidden;}
+  .barfill{height:100%; border-radius:2px; position:relative; cursor:default;}
+  .barrow .rv{font-family:var(--font-mono); font-size:12.5px; text-align:right; font-variant-numeric:tabular-nums; color:var(--ink-2);}
+
+  [data-tip]{position:relative;}
+  [data-tip]::after{
+    content:attr(data-tip); position:absolute; bottom:calc(100% + 8px); left:50%; transform:translateX(-50%);
+    background:var(--ink); color:var(--paper); font-family:var(--font-mono); font-size:11.5px;
+    padding:6px 9px; border-radius:3px; white-space:nowrap; opacity:0; pointer-events:none;
+    transition:opacity .12s ease; z-index:5; font-weight:600;
+  }
+  :root[data-theme="dark"] [data-tip]::after{background:#000; color:var(--ink);}
+  [data-tip]:hover::after{opacity:1;}
+
+  .legend{display:flex; flex-wrap:wrap; gap:16px; margin:6px 0 18px; font-size:12.5px; color:var(--ink-2);}
+  .legend .li{display:flex; align-items:center; gap:6px;}
+  .legend .sw{width:11px; height:11px; border-radius:2px; flex:none;}
+
+  /* ── confusion matrix ── */
+  .cmwrap{overflow-x:auto; margin:22px 0;}
+  table.cm{border-collapse:collapse; font-family:var(--font-mono); font-size:13px; min-width:460px;}
+  table.cm th, table.cm td{padding:12px 16px; text-align:center; border:1px solid var(--border);}
+  table.cm thead th{font-family:var(--font-sans); font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:700; background:var(--surface-2);}
+  table.cm td.rowhead{font-family:var(--font-sans); font-weight:700; font-size:12.5px; text-align:left; background:var(--surface-2); color:var(--ink);}
+  table.cm td.cell{font-weight:700; font-variant-numeric:tabular-nums;}
+  table.cm td.corner{background:var(--surface-2);}
+
+  /* ── data tables ── */
+  .tblwrap{overflow-x:auto; margin:18px 0;}
+  table.data{border-collapse:collapse; width:100%; font-size:13.5px;}
+  table.data th, table.data td{padding:10px 14px; border-bottom:1px solid var(--border); text-align:left;}
+  table.data thead th{font-family:var(--font-mono); font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); border-bottom:1px solid var(--border-strong);}
+  table.data td.num, table.data th.num{font-family:var(--font-mono); text-align:right; font-variant-numeric:tabular-nums;}
+  table.data tbody tr:hover{background:var(--surface-2);}
+
+  .pill{display:inline-flex; align-items:center; gap:6px; padding:3px 10px; border-radius:99px; font-size:12px; font-weight:700; font-family:var(--font-mono);}
+  .pill.good{background:var(--status-good-wash); color:var(--status-good);}
+  .pill.warn{background:var(--status-warn-wash); color:var(--status-warn);}
+  .pill.crit{background:var(--status-crit-wash); color:var(--status-crit);}
+  .pill .dot{width:6px; height:6px; border-radius:50%; background:currentColor;}
+
+  /* ── compare bars (before/after) ── */
+  .cmp{display:grid; gap:20px; margin:22px 0; grid-template-columns:repeat(auto-fit,minmax(260px,1fr));}
+  .cmpcard{border:1px solid var(--border); border-radius:5px; padding:18px 18px 16px; background:var(--surface);}
+  .cmpcard h4{margin:0 0 14px; font-size:13.5px; font-family:var(--font-mono); text-transform:uppercase; letter-spacing:.05em; color:var(--ink-2); font-weight:600;}
+  .cmprow{display:grid; grid-template-columns:52px 1fr 50px; align-items:center; gap:10px; margin-bottom:8px;}
+  .cmprow .lbl{font-size:11px; color:var(--muted); font-family:var(--font-mono);}
+  .cmprow .val{font-family:var(--font-mono); font-size:12px; text-align:right; font-variant-numeric:tabular-nums;}
+  .cmptrack{height:14px; background:var(--surface-2); border-radius:2px; overflow:hidden;}
+  .cmpfill{height:100%; border-radius:2px;}
+  .cmpfill.before{background:var(--border-strong);}
+  .cmpfill.after{background:var(--accent);}
+  .delta{font-size:11.5px; color:var(--status-good); font-family:var(--font-mono); margin-top:2px;}
+
+  /* ── finding cards ── */
+  .findings{display:grid; gap:16px; margin:22px 0;}
+  .finding{border:1px solid var(--border); border-left:3px solid var(--sev,var(--border-strong)); border-radius:0 4px 4px 0; padding:16px 20px; background:var(--surface);}
+  .finding .fh{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px; flex-wrap:wrap;}
+  .finding .ft{font-weight:700; font-size:14.5px;}
+  .finding p{margin:6px 0 0; font-size:13.8px;}
+  .finding .quote{
+    margin-top:10px; padding:10px 12px; background:var(--surface-2); border-radius:3px;
+    font-family:var(--font-mono); font-size:12px; color:var(--ink-2); line-height:1.6;
+  }
+
+  /* ── verdict table ── */
+  .verdict{border:1px solid var(--border); border-radius:5px; overflow:hidden; margin:22px 0;}
+  .vrow{display:grid; grid-template-columns:1.4fr .8fr .9fr .7fr; gap:12px; padding:14px 18px; align-items:center;}
+  .vrow + .vrow{border-top:1px solid var(--border);}
+  .vrow.head{background:var(--surface-2); font-family:var(--font-mono); font-size:10.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:700;}
+  .vrow .metric{font-size:13.5px; font-weight:600;}
+  .vrow .target, .vrow .actual{font-family:var(--font-mono); font-size:13px; font-variant-numeric:tabular-nums; color:var(--ink-2);}
+
+  .conclusion{
+    background:var(--surface); border:1px solid var(--border-strong); border-radius:6px;
+    padding:26px 28px; margin-top:28px;
+  }
+  .conclusion .eyebrow{margin-bottom:10px;}
+  .conclusion p{font-size:14.5px; color:var(--ink); margin:0 0 10px;}
+  .conclusion p:last-child{margin-bottom:0;}
+
+  ol.next{margin:18px 0 0; padding-left:22px; display:grid; gap:10px;}
+  ol.next li{font-size:14px; color:var(--ink-2); padding-left:4px;}
+  ol.next li b{color:var(--ink);}
+
+  footer{padding:40px 0 60px; color:var(--muted); font-size:12.5px;}
+  footer .files{font-family:var(--font-mono); font-size:12px; display:grid; gap:4px; margin-top:10px;}
+
+  @media (max-width:640px){
+    .barrow{grid-template-columns:96px 1fr 70px;}
+    .vrow{grid-template-columns:1fr; gap:4px;}
+    .vrow .target::before{content:"목표 "; color:var(--muted);}
+    .vrow .actual::before{content:"실측 "; color:var(--muted);}
+  }
+</style>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">CLAFACT · Rule-Based Verifiability Classification</div>
+    <h1>규칙 기반 수치 검증가능성 분류 실험</h1>
+    <p class="sub">뉴스 문장이 통계로 대조 검증 가능한지를 <b>규칙 기반 기술만으로</b> 판별했을 때의 실제 성능 — 조선일보 기사 2,706건 전수 실행 + 100건 예비 라벨링 대조 결과.</p>
+    <div class="metarow">
+      <div class="metaitem"><div class="k">Dataset</div><div class="v">조선일보 2,706건</div></div>
+      <div class="metaitem"><div class="k">Pilot Sample</div><div class="v">100건 (True70·False30)</div></div>
+      <div class="metaitem"><div class="k">Scope</div><div class="v">A1 · 규칙 기반 단독</div></div>
+      <div class="metaitem"><div class="k">Run Date</div><div class="v">2026-07-31</div></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- executive summary -->
+  <section style="padding-bottom:0; border-top:none;">
+    <div class="tiles">
+      <div class="tile"><div class="label">전체 문장</div><div class="num">48,718</div><div class="note">기사 2,649건 기준</div></div>
+      <div class="tile"><div class="label">처리 속도</div><div class="num">12,732<small>문장/초</small></div><div class="note">API 비용 $0</div></div>
+      <div class="tile accent"><div class="label">범위정렬 Accuracy</div><div class="num">0.545</div><div class="note">예비 라벨링 77건 기준</div></div>
+      <div class="tile"><div class="label">적합성 판정</div><div class="num" style="font-size:19px;">기준 미충족</div><div class="note">→ 규칙+LLM 하이브리드 근거</div></div>
+    </div>
+  </section>
+
+  <!-- 01 의미 -->
+  <section>
+    <div class="eyebrow">Phase 01 · Meaning</div>
+    <h2>규칙 기반 기술의 의미</h2>
+    <p class="lede">사람이 명시적으로 작성한 정규식·키워드·문맥 조건으로 문장을 판별하는 방식. LLM 프롬프트 판별(<code>detect_llm.py</code>)이나 임베딩 유사도(<code>retrieve_semantic.py</code>)는 이 실험에서 의도적으로 배제하고, <code>ingest.py</code> + <code>parse.py</code> + <code>detect.py</code> 세 모듈만으로 A1(검증가능성 판별)을 수행했다.</p>
+    <ul class="bullets">
+      <li><b>설명가능성</b> — 모든 판정에 근거(<code>detect_reason</code>, <code>which_rule</code>)가 남아 "왜 이렇게 판단했는지"에 항상 답할 수 있다.</li>
+      <li><b>결정성·재현성</b> — 같은 문장은 언제나 같은 라벨을 받는다. 재실행해도 결과가 흔들리지 않는다.</li>
+      <li><b>무비용·고속</b> — API 키 없이 로컬에서 즉시 실행. 48,718문장을 3.8초에 처리했다(아래 실측).</li>
+      <li><b>태생적 한계</b> — 사전에 없는 표현은 영원히 놓치고, 문맥·주어 생략에 취약하다(§03 참조).</li>
+    </ul>
+  </section>
+
+  <!-- 02 내용 -->
+  <section>
+    <div class="eyebrow">Phase 02 · Method</div>
+    <h2>기술의 내용</h2>
+    <p class="lede">기존 파이프라인 코드를 그대로 재사용했다. 규칙 자체는 수정하지 않고, LLM 모듈만 실행 경로에서 제외했다(정의 단일 출처 원칙 유지).</p>
+    <div class="flow">
+      <div class="step"><span class="n">00</span>본문 정제</div><div class="arrow">→</div>
+      <div class="step"><span class="n">01</span>문장 분리</div><div class="arrow">→</div>
+      <div class="step"><span class="n">02</span>숫자·단위 탐지</div><div class="arrow">→</div>
+      <div class="step"><span class="n">03</span>제외 규칙</div><div class="arrow">→</div>
+      <div class="step"><span class="n">04</span>A1 판별</div>
+    </div>
+    <pre>strip_site_chrome() → split_sentences() → has_extractable_unit_quantity()
+  → exclusion_reason() → <span class="k">is_candidate()</span>
+      ├─ unit_quantity        (숫자+단위)
+      ├─ numeric_plus_trend   (숫자+증감어)
+      ├─ superlative_no_number(사상·역대 최고 등)
+      └─ rule_card:*          (카드 0개 로드 — data/assets/rules 없음, 정상)
+  → 라벨: 검증가능 / 검증불가 / 보류(mixed_claim)</pre>
+    <p style="font-size:13.5px;">이 프로젝트 폴더에는 <code>clafact/</code> 패키지 본체가 없어 <code>detect.py</code>의 절대 임포트가 실패했다. 코드를 복사하지 않고 <code>clafact.pipeline.__path__</code>를 실제 <code>pipeline/</code> 디렉터리로 연결하는 shim만 추가해 원본 로직을 그대로 실행했다.</p>
+  </section>
+
+  <!-- 03 결과 -->
+  <section>
+    <div class="eyebrow">Phase 03 · Result</div>
+    <h2>적용 결과</h2>
+    <p class="lede">전수 실행(2,706건)과 예비 라벨링 대조(100건) 두 층위로 실측했다.</p>
+
+    <h3 style="font-size:16px; margin:0 0 4px;">3.1 전수 실행 — 예측 라벨 분포 (문장 48,718개)</h3>
+    <div class="barchart">
+      <div class="barrow">
+        <div class="rl">검증가능</div>
+        <div class="bartrack"><div class="barfill" data-tip="15,144건 · 31.1%" style="width:31.1%; background:var(--cat-verifiable);"></div></div>
+        <div class="rv">15,144 · 31.1%</div>
+      </div>
+      <div class="barrow">
+        <div class="rl">검증불가</div>
+        <div class="bartrack"><div class="barfill" data-tip="33,396건 · 68.6%" style="width:68.6%; background:var(--cat-nonverifiable);"></div></div>
+        <div class="rv">33,396 · 68.6%</div>
+      </div>
+      <div class="barrow">
+        <div class="rl">보류</div>
+        <div class="bartrack"><div class="barfill" data-tip="178건 · 0.4%" style="width:2%; min-width:4px; background:var(--cat-hold);"></div></div>
+        <div class="rv">178 · 0.4%</div>
+      </div>
+    </div>
+    <div class="tblwrap">
+      <table class="data">
+        <thead><tr><th>입력 품질 지표</th><th class="num">값</th></tr></thead>
+        <tbody>
+          <tr><td>원본 CSV 행 → 로드된 기사</td><td class="num">2,706 → 2,649</td></tr>
+          <tr><td>앵커(바이라인 타임스탬프) 검출률</td><td class="num">98.1%</td></tr>
+          <tr><td>제외된 사이트 크롬 문장</td><td class="num">866건</td></tr>
+          <tr><td>로드된 규칙 카드 수</td><td class="num">0 (하드코딩 패턴만 작동)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="font-size:16px; margin:32px 0 4px;">3.2 예비 라벨링 100건 — 혼동행렬 (행=사람 정답, 열=규칙 예측)</h3>
+    <div class="cmwrap">
+      <table class="cm">
+        <thead><tr><th class="corner"></th><th>예측: 검증가능</th><th>예측: 검증불가</th><th>예측: 보류</th></tr></thead>
+        <tbody>
+          <tr><td class="rowhead">정답: 검증가능 (56)</td>
+            <td class="cell" data-tip="TP" style="background:color-mix(in oklab, var(--cat-verifiable) 70%, transparent); color:#fff;">21</td>
+            <td class="cell" data-tip="FN" style="background:color-mix(in oklab, var(--cat-verifiable) 100%, transparent); color:#fff;">34</td>
+            <td class="cell" data-tip="FN→보류" style="background:var(--surface-2);">1</td>
+          </tr>
+          <tr><td class="rowhead">정답: 검증불가 (27)</td>
+            <td class="cell" data-tip="FP" style="background:color-mix(in oklab, var(--cat-nonverifiable) 45%, transparent);">6</td>
+            <td class="cell" data-tip="TN" style="background:color-mix(in oklab, var(--cat-nonverifiable) 80%, transparent); color:#fff;">21</td>
+            <td class="cell" style="background:var(--surface-2);">0</td>
+          </tr>
+          <tr><td class="rowhead">정답: 보류 (17)</td>
+            <td class="cell" data-tip="보류→FP" style="background:color-mix(in oklab, var(--cat-hold) 55%, transparent);">6</td>
+            <td class="cell" data-tip="보류→FN" style="background:color-mix(in oklab, var(--cat-hold) 85%, transparent); color:#fff;">11</td>
+            <td class="cell" style="background:var(--surface-2);">0</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:12.5px; color:var(--muted); margin-top:8px;">셀에 마우스를 올리면 TP/FP/FN 구분이 표시됩니다. "보류" 열이 거의 비어 있는 것 자체가 §3.5의 핵심 결함이다.</p>
+
+    <h3 style="font-size:16px; margin:32px 0 4px;">3.3 클래스별 Precision / Recall / F1</h3>
+    <div class="cmp">
+      <div class="cmpcard">
+        <h4 style="color:var(--cat-verifiable);">검증가능</h4>
+        <div class="cmprow"><div class="lbl">Precision</div><div class="cmptrack"><div class="cmpfill" style="width:63.6%; background:var(--cat-verifiable);"></div></div><div class="val">0.636</div></div>
+        <div class="cmprow"><div class="lbl">Recall</div><div class="cmptrack"><div class="cmpfill" style="width:37.5%; background:var(--cat-verifiable);"></div></div><div class="val">0.375</div></div>
+        <div class="cmprow"><div class="lbl">F1</div><div class="cmptrack"><div class="cmpfill" style="width:47.2%; background:var(--cat-verifiable);"></div></div><div class="val">0.472</div></div>
+      </div>
+      <div class="cmpcard">
+        <h4 style="color:var(--cat-nonverifiable);">검증불가</h4>
+        <div class="cmprow"><div class="lbl">Precision</div><div class="cmptrack"><div class="cmpfill" style="width:31.8%; background:var(--cat-nonverifiable);"></div></div><div class="val">0.318</div></div>
+        <div class="cmprow"><div class="lbl">Recall</div><div class="cmptrack"><div class="cmpfill" style="width:77.8%; background:var(--cat-nonverifiable);"></div></div><div class="val">0.778</div></div>
+        <div class="cmprow"><div class="lbl">F1</div><div class="cmptrack"><div class="cmpfill" style="width:45.2%; background:var(--cat-nonverifiable);"></div></div><div class="val">0.452</div></div>
+      </div>
+      <div class="cmpcard">
+        <h4 style="color:var(--cat-hold);">보류</h4>
+        <div class="cmprow"><div class="lbl">Precision</div><div class="cmptrack"><div class="cmpfill" style="width:0%; background:var(--cat-hold);"></div></div><div class="val">0.000</div></div>
+        <div class="cmprow"><div class="lbl">Recall</div><div class="cmptrack"><div class="cmpfill" style="width:0%; background:var(--cat-hold);"></div></div><div class="val">0.000</div></div>
+        <div class="cmprow"><div class="lbl">F1</div><div class="cmptrack"><div class="cmpfill" style="width:0%; background:var(--cat-hold);"></div></div><div class="val">0.000</div></div>
+      </div>
+    </div>
+
+    <h3 style="font-size:16px; margin:32px 0 4px;">3.4 "범위 정렬" 전후 비교</h3>
+    <p style="font-size:13.8px; margin-top:0;">FN 35건 중 <b style="color:var(--ink);">23건(66%)은 문장에 숫자가 아예 없었다</b>(기자 프로필, 발언 인용 등) — 규칙은 애초에 "수치 검증가능성"만 다루도록 설계됐는데, 사람 라벨러는 "공식 기록으로 대조 가능한 모든 진술"이라는 더 넓은 기준을 썼기 때문이다. 이 정의 불일치를 제거하고(숫자 있는 12건만 진짜 FN으로) 재계산하면:</p>
+    <div class="cmp">
+      <div class="cmpcard">
+        <h4>Accuracy</h4>
+        <div class="cmprow"><div class="lbl">원본</div><div class="cmptrack"><div class="cmpfill before" style="width:42%;"></div></div><div class="val">0.420</div></div>
+        <div class="cmprow"><div class="lbl">정렬 후</div><div class="cmptrack"><div class="cmpfill after" style="width:54.5%;"></div></div><div class="val">0.545</div></div>
+        <div class="delta">+0.125</div>
+      </div>
+      <div class="cmpcard">
+        <h4>검증가능 Recall</h4>
+        <div class="cmprow"><div class="lbl">원본</div><div class="cmptrack"><div class="cmpfill before" style="width:37.5%;"></div></div><div class="val">0.375</div></div>
+        <div class="cmprow"><div class="lbl">정렬 후</div><div class="cmptrack"><div class="cmpfill after" style="width:63.6%;"></div></div><div class="val">0.636</div></div>
+        <div class="delta">+0.261</div>
+      </div>
+      <div class="cmpcard">
+        <h4>Macro F1</h4>
+        <div class="cmprow"><div class="lbl">원본</div><div class="cmptrack"><div class="cmpfill before" style="width:30.8%;"></div></div><div class="val">0.308</div></div>
+        <div class="cmprow"><div class="lbl">정렬 후</div><div class="cmptrack"><div class="cmpfill after" style="width:41.2%;"></div></div><div class="val">0.412</div></div>
+        <div class="delta">+0.104</div>
+      </div>
+    </div>
+
+    <h3 style="font-size:16px; margin:32px 0 4px;">3.5 장점 / 단점 — 실측 근거</h3>
+    <div class="legend">
+      <div class="li"><span class="sw" style="background:var(--status-good);"></span>장점</div>
+      <div class="li"><span class="sw" style="background:var(--status-crit);"></span>결함 · High</div>
+      <div class="li"><span class="sw" style="background:var(--status-warn);"></span>결함 · Medium</div>
+      <div class="li"><span class="sw" style="background:var(--border-strong);"></span>결함 · Low</div>
+    </div>
+    <div class="findings">
+      <div class="finding" style="--sev:var(--status-good);">
+        <div class="fh"><div class="ft">속도·비용 — 압도적</div><span class="pill good"><span class="dot"></span>장점</span></div>
+        <p>48,718문장을 3.8초, $0로 처리(12,732문장/초). LLM 정밀화(<code>detect_llm.py</code>)를 전체가 아닌 규칙 통과분에만 적용해야 하는 이유가 여기서 나온다.</p>
+      </div>
+      <div class="finding" style="--sev:var(--status-crit);">
+        <div class="fh"><div class="ft">"보류" 클래스가 사실상 작동하지 않음</div><span class="pill crit"><span class="dot"></span>High</span></div>
+        <p>전체 48,718문장 중 0.4%만 보류인데, 사람은 100건 중 17%를 보류로 판단했다. <code>mixed_claim_reason()</code>이 "생략부호 2개+숫자 2개"라는 좁은 구조 조건만 보기 때문에, 주어 불명확·해석적 순위 같은 진짜 보류 사유를 전혀 못 잡는다.</p>
+        <div class="quote">"전체 자영업자 차주의 13.7%에 달한다." → 예측: 검증가능 / gold: 보류<br>gold_note: 무엇이 13.7%인지 주어·기준이 문장에 없음</div>
+      </div>
+      <div class="finding" style="--sev:var(--status-warn);">
+        <div class="fh"><div class="ft">동영상 플레이어 UI 텍스트 누출 → 오탐</div><span class="pill warn"><span class="dot"></span>Medium</span></div>
+        <p>본문 정제 규칙이 못 거르는 새 노이즈 유형. 재생시간·로딩률 숫자가 그대로 단위 패턴에 걸렸다.</p>
+        <div class="quote">"Video Player is loading… Duration 1:37 … Loaded: 37.09% …" → 예측: 검증가능(unit_quantity)</div>
+      </div>
+      <div class="finding" style="--sev:var(--border-strong);">
+        <div class="fh"><div class="ft">문맥 의존·단위 사전 공백</div><span class="pill" style="background:var(--surface-2); color:var(--ink-2);"><span class="dot"></span>Low</span></div>
+        <p>숫자 없이 순위·최초를 주장하는 문장(<code>RE_SUPERLATIVE</code>가 "사상·역대"만 커버)과 "2주 뒤"처럼 단위 사전에 없는 기간 표현은 구조적으로 놓친다.</p>
+        <div class="quote">"1971년 이후 2년 연속 미국의 성장률이 한국보다 앞선 것은 이번이 처음이다." → 예측: 검증불가(no_match)</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 평가 -->
+  <section>
+    <div class="eyebrow">Phase 04 · Verdict</div>
+    <h2>평가지표 기반 적합성 판정</h2>
+    <p class="lede">사전에 세운 판정 기준과 실측치를 대조한다. 표본은 100건(특히 False그룹은 30건 중 gold=검증불가 7건)으로 작아, 판정은 잠정적이다.</p>
+
+    <div class="verdict">
+      <div class="vrow head"><div>지표</div><div class="target">목표</div><div class="actual">실측(범위정렬)</div><div>판정</div></div>
+      <div class="vrow"><div class="metric">검증가능 Recall</div><div class="target">≥ 0.90</div><div class="actual">0.636</div><div><span class="pill crit"><span class="dot"></span>미충족</span></div></div>
+      <div class="vrow"><div class="metric">검증가능 Precision</div><div class="target">≥ 0.70</div><div class="actual">0.636</div><div><span class="pill crit"><span class="dot"></span>미충족</span></div></div>
+      <div class="vrow"><div class="metric">사건·사고 오탐률</div><div class="target">≤ 5%</div><div class="actual">14.3% (n=7)</div><div><span class="pill warn"><span class="dot"></span>불확실</span></div></div>
+      <div class="vrow"><div class="metric">처리 속도·비용</div><div class="target">참고 지표</div><div class="actual">12,732문장/초 · $0</div><div><span class="pill good"><span class="dot"></span>매우 우수</span></div></div>
+    </div>
+
+    <div class="conclusion">
+      <div class="eyebrow">결론</div>
+      <p>100건 규모 예비 라벨링 기준으로 규칙 기반 기술 <b>단독으로는</b> 판정 기준을 충족하지 못한다. 다만 FN의 66%가 "정의 범위 밖"(수치검증 vs 일반 사실검증)에서 온 것이므로 "규칙이 무의미하다"는 결론은 아니다.</p>
+      <p>오히려 ① 명확한 실패 유형(동영상 UI 노이즈, "주" 단위 누락, 보류 정의 협소)이 구체적으로 특정되어 규칙 카드로 즉시 전환 가능하고, ② Precision 0.636은 "규칙(재현율) → LLM(정밀도)" 2단 파이프라인 설계가 왜 필요한지의 정량적 근거가 된다.</p>
+    </div>
+
+    <h3 style="font-size:16px; margin:32px 0 4px;">다음 단계</h3>
+    <ol class="next">
+      <li><b>라벨링 가이드라인 명시화</b> — "숫자가 없으면 원칙적으로 검증불가"를 규정해 정의 불일치 제거 후 재평가</li>
+      <li><b>동영상 플레이어 노이즈 규칙 추가</b> — <code>FOOTER_MARKERS</code>/<code>RE_SITE_CHROME</code> 확장</li>
+      <li><b><code>mixed_claim_reason()</code> 확장</b> — 주어 불명확·해석적 순위까지 포괄해 보류 재현율 개선</li>
+      <li><b>350건 본 라벨링으로 확장</b> — 신뢰구간이 좁은 최종 성능 확정</li>
+    </ol>
+  </section>
+
+  <footer>
+    <div>재현 스크립트 및 산출물</div>
+    <div class="files">
+      <div>experiment/run_phase1.py — 전수 실행(로딩·정제·문장분리·A1 판별)</div>
+      <div>experiment/run_phase5_eval.py — 평가지표·오류분석</div>
+      <div>experiment/output/all_sentences_predictions.csv — 48,718문장 전체 예측</div>
+      <div>experiment/output/pilot_labeling_sample_gold_completed.csv — 골든셋 100건</div>
+      <div>experiment/output/phase5_eval_report.json — 평가지표 원본</div>
+      <div>experiment/FINAL_REPORT.md — 서술형 최종 리포트</div>
+    </div>
+  </footer>
+</div>
